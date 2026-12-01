@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a0c">
+<title>Alpha Trader</title>
+<style>
+:root{--bg:#090a0c;--panel:#121418;--panel2:#191c21;--line:#292d34;--yellow:#f5c400;--text:#f4f5f7;--muted:#9aa1ac;--green:#42d392;--red:#ff6577}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090a0cee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px clamp(14px,4vw,36px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:900;letter-spacing:.5px;font-size:20px}.brand span{color:var(--yellow)}
+nav{display:flex;gap:8px;overflow:auto}nav button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:650;white-space:nowrap}nav button.active,.primary{background:var(--yellow);color:#111;border-color:var(--yellow)}
+main{max-width:1200px;margin:auto;padding:24px clamp(14px,4vw,36px) 50px}
+h1{font-size:clamp(25px,4vw,36px);margin:0 0 5px}h2{font-size:20px;margin:0 0 14px}p{color:var(--muted);margin:4px 0 20px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.value{font-size:clamp(22px,3vw,30px);font-weight:850;margin-top:6px}
+.section{display:none}.section.active{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted)}input,select,textarea{width:100%;margin-top:6px;background:#0b0d10;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;min-width:0}
+textarea{min-height:78px;resize:vertical}.full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tablewrap{overflow-x:auto;margin-top:14px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted)}td button{border:0;background:transparent;color:var(--yellow);cursor:pointer}
+.chartbox{height:540px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.chartbox iframe{width:100%;height:100%;border:0}
+.small{font-size:12px;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}
+footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid var(--line)}
+@media(max-width:800px){header{align-items:flex-start;flex-direction:column}nav{width:100%;padding-bottom:2px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.chartbox{height:440px}}
+@media(max-width:460px){main{padding-top:18px}.cards{gap:9px}.card,.panel{padding:13px;border-radius:12px}.value{font-size:22px}form{grid-template-columns:1fr}.full{grid-column:auto}.chartbox{height:380px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ALPHA <span>TRADER</span></div>
+  <nav aria-label="Main navigation">
+    <button class="active" data-tab="dashboard">Dashboard</button>
+    <button data-tab="journal">Journal</button>
+    <button data-tab="markets">Markets</button>
+    <button data-tab="tools">Risk tool</button>
+  </nav>
+</header>
+<main>
+<section id="dashboard" class="section active">
+  <h1>Trading dashboard</h1><p>Track your practice trades and review your decisions.</p>
+  <div class="cards">
+    <div class="card"><div class="label">Net P&amp;L</div><div class="value" id="net">₹0.00</div></div>
+    <div class="card"><div class="label">Trades</div><div class="value" id="count">0</div></div>
+    <div class="card"><div class="label">Win rate</div><div class="value" id="winrate">0%</div></div>
+    <div class="card"><div class="label">Wins / Losses</div><div class="value" id="wl">0 / 0</div></div>
+  </div>
+  <div class="panel"><h2>Recent trades</h2><div id="recent" class="small">No trades yet. Add a practice trade in your journal.</div></div>
+</section>
+<section id="journal" class="section">
+  <h1>Trading journal</h1><p>Record demo or paper-trading practice. Entries stay in this browser.</p>
+  <div class="panel">
+    <h2>Add a trade</h2>
+    <form id="tradeForm">
+      <label>Date<input name="date" type="date" required></label>
+      <label>Market / pair<input name="pair" placeholder="EURUSD" required></label>
+      <label>Direction<select name="side"><option>Buy</option><option>Sell</option></select></label>
+      <label>Result (account currency)<input name="pnl" type="number" step="0.01" placeholder="0.00" required></label>
+      <label>Setup<input name="setup" placeholder="Breakout, pullback..."></label>
+      <label>Plan followed?<select name="plan"><option>Yes</option><option>No</option></select></label>
+      <label class="full">Notes<textarea name="notes" placeholder="What did you learn?"></textarea></label>
+      <div class="full actions"><button class="btn primary" type="submit">Save trade</button><button class="btn" type="button" id="export">Export CSV</button><button class="btn" type="button" id="clear">Clear journal</button></div>
+    </form>
+  </div>
+  <div class="panel" style="margin-top:16px"><h2>All trades</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Pair</th><th>Side</th><th>P&amp;L</th><th>Setup</th><th>Plan</th><th>Remove</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</section>
+<section id="markets" class="section">
+  <h1>Market charts</h1><p>Interactive chart embed. Data availability and delay depend on the market/exchange.</p>
+  <div class="panel">
+    <label style="max-width:260px">Symbol<select id="symbol"><option value="FX:EURUSD">EUR/USD</option><option value="FX:GBPUSD">GBP/USD</option><option value="FX:USDJPY">USD/JPY</option><option value="OANDA:XAUUSD">Gold</option><option value="BINANCE:BTCUSDT">Bitcoin</option><option value="NASDAQ:NDX">Nasdaq 100</option><option value="TVC:SPX">S&amp;P 500</option></select></label>
+    <label style="max-width:260px;margin-top:12px">Timeframe<select id="tf"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="240">4 hours</option><option value="D">1 day</option><option value="W">1 week</option><option value="M">1 month</option></select></label>
+  </div>
+  <div class="chartbox" style="margin-top:14px"><iframe id="chart" title="TradingView market chart" loading="lazy" allowfullscreen></iframe></div>
+  <p class="small">Charts are provided by TradingView. Some market data may be delayed. This site is for learning and journaling, not financial advice.</p>
+</section>
+<section id="tools" class="section">
+  <h1>Risk calculator</h1><p>Educational calculator for understanding position risk. Practice on a demo account.</p>
+  <div class="panel" style="max-width:600px">
+    <form id="riskForm">
+      <label>Practice account balance<input id="balance" type="number" min="0" step="any" value="1000"></label>
+      <label>Risk percent<input id="riskpct" type="number" min="0" max="100" step="any" value="1"></label>
+      <label class="full">Stop distance (points / pips as defined by your instrument)<input id="distance" type="number" min="0" step="any" value="20"></label>
+      <div class="full"><div class="label">Risk amount</div><div class="value" id="riskout">10.00</div><div class="small">This does not calculate lot size; contract sizes and pip values differ by broker and instrument.</div></div>
+      <div class="full"><button class="btn primary" type="submit">Calculate</button></div>
+    </form>
+  </div>
+</section>
+</main>
+<footer>ALPHA TRADER · Practice, review, improve.</footer>
+<script>
+const $=s=>document.querySelector(s);
+let trades=[];
+try{trades=JSON.parse(localStorage.getItem('alphaTrades')||'[]')}catch(e){trades=[]}
+function save(){localStorage.setItem('alphaTrades',JSON.stringify(trades));render()}
+function money(n){return new Intl.NumberFormat(undefined,{style:'currency',currency:'INR'}).format(Number(n)||0)}
+function render(){
+ const total=trades.reduce((s,t)=>s+Number(t.pnl||0),0),wins=trades.filter(t=>Number(t.pnl)>0).length,loss=trades.filter(t=>Number(t.pnl)<0).length;
+ $('#net').textContent=money(total);$('#net').className='value '+(total>=0?'positive':'negative');
+ $('#count').textContent=trades.length;$('#winrate').textContent=(trades.length?Math.round(wins/trades.length*100):0)+'%';$('#wl').textContent=wins+' / '+loss;
+ const recent=[...trades].reverse().slice(0,5);
+ $('#recent').innerHTML=recent.length?recent.map(t=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)"><span>${esc(t.date)} · ${esc(t.pair)} (${esc(t.side)})</span><b class="${Number(t.pnl)>=0?'positive':'negative'}">${money(t.pnl)}</b></div>`).join(''):'No trades yet. Add a practice trade in your journal.';
+ $('#rows').innerHTML=[...trades].map((t,i)=>`<tr><td>${esc(t.date)}</td><td>${esc(t.pair)}</td><td>${esc(t.side)}</td><td class="${Number(t.pnl)>=0?'positive':'negative'}">${money(t.pnl)}</td><td>${esc(t.setup||'—')}</td><td>${esc(t.plan)}</td><td><button data-del="${i}" aria-label="Remove trade">Delete</button></td></tr>`).join('');
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));if(b.dataset.tab==='markets')setChart()}));
+$('#tradeForm').date.value=new Date().toISOString().slice(0,10);
+$('#tradeForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);trades.push(Object.fromEntries(f.entries()));save();e.target.reset();e.target.date.value=new Date().toISOString().slice(0,10)});
+$('#rows').addEventListener('click',e=>{const i=e.target.dataset.del;if(i!==undefined){trades.splice(Number(i),1);save()}});
+$('#clear').addEventListener('click',()=>{if(confirm('Delete all trades stored in this browser?')){trades=[];save()}});
+$('#export').addEventListener('click',()=>{const cols=['date','pair','side','pnl','setup','plan','notes'];const csv=[cols.join(','),...trades.map(t=>cols.map(k=>'"'+String(t[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='alpha-trader-journal.csv';a.click();URL.revokeObjectURL(a.href)});
+function setChart(){const s=$('#symbol').value,t=$('#tf').value;$('#chart').src='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(s)+'&interval='+encodeURIComponent(t)+'&theme=dark&style=1&timezone=Asia%2FKolkata&hide_top_toolbar=false&hide_legend=false&saveimage=false&locale=en&withdateranges=true'}
+$('#symbol').addEventListener('change',setChart);$('#tf').addEventListener('change',setChart);
+function calc(){const bal=Math.max(0,Number($('#balance').value)||0),pct=Math.min(100,Math.max(0,Number($('#riskpct').value)||0));$('#riskout').textContent=money(bal*pct/100)}
+$('#riskForm').addEventListener('submit',e=>{e.preventDefault();calc()});['balance','riskpct'].forEach(id=>$('#'+id).addEventListener('input',calc));
+setChart();calc();render();
+</script>
+</body>
+</html>
